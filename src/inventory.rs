@@ -11,6 +11,7 @@
 use crate::checks::{self, KINDS};
 use crate::claude;
 use crate::frontmatter;
+use crate::hookrules::{self, HookRule};
 use crate::sha1::memory_id;
 use chrono::NaiveDate;
 use serde::Serialize;
@@ -29,6 +30,7 @@ pub struct Inventory {
     pub memory: MemoryDir,
     pub scopes: Vec<Scope>,
     pub entries: Vec<Entry>,
+    pub hooks: Vec<HookRule>,
     pub counts: Counts,
     /// Whether `used` was filled from the transcripts' footers (false with `--no-used`).
     pub used_scanned: bool,
@@ -80,6 +82,7 @@ pub struct Entry {
     pub source: Vec<String>,
     pub flags: Vec<&'static str>,
     pub stale: bool,
+    pub enforced_by: Option<String>,
     /// Footers of the last 30 days naming this entry, newest first.
     pub used: Vec<crate::used::Use>,
 }
@@ -110,18 +113,23 @@ pub fn build(cwd: &Path, today: NaiveDate, scan_used: bool) -> Inventory {
 
     let mut entries = vec![];
     let mut scopes = vec![];
+    let rules_dir = hookrules::rules_dir(&crate::config::table());
 
     let user_files = user_files();
     scopes.push(claude_md_scope("user", "User", &user_files, &mut entries));
 
     let mut auto = Scope { id: "auto", label: "Auto memory", files: vec![], domains: vec![] };
     if let Some(dir) = mem_path.as_ref().filter(|d| d.is_dir()) {
-        auto_entries(dir, &source_root, today, &mut auto, &mut entries);
+        auto_entries(dir, rules_dir.as_deref(), &source_root, today, &mut auto, &mut entries);
     }
     scopes.push(auto);
 
     let project_files = project_files(cwd);
     scopes.push(claude_md_scope("project", "Project", &project_files, &mut entries));
+
+    let checkout = claude::git_root(cwd).unwrap_or_else(|| cwd.to_path_buf());
+    let hooks = hookrules::collect(rules_dir.as_deref(), &checkout);
+    scopes.push(Scope { id: "hooks", label: "Hooks", files: hooks.iter().map(|h| h.file.clone()).collect(), domains: vec![] });
 
     let mut used_claude_md = vec![];
     if scan_used {
@@ -161,6 +169,7 @@ pub fn build(cwd: &Path, today: NaiveDate, scan_used: bool) -> Inventory {
         },
         scopes,
         entries,
+        hooks,
         counts,
         used_scanned: scan_used,
         used_claude_md,
@@ -240,6 +249,7 @@ fn claude_md_scope(id: &'static str, label: &'static str, files: &[PathBuf], ent
             source: vec![],
             flags: vec![],
             stale: false,
+            enforced_by: None,
             used: vec![],
         };
         let first_header = headers.first().map(|(i, _)| *i).unwrap_or(lines.len());
@@ -306,7 +316,7 @@ struct IndexLine {
     domain: Option<String>,
 }
 
-fn auto_entries(dir: &Path, source_root: &Path, today: NaiveDate, scope: &mut Scope, entries: &mut Vec<Entry>) {
+fn auto_entries(dir: &Path, rules_dir: Option<&Path>, source_root: &Path, today: NaiveDate, scope: &mut Scope, entries: &mut Vec<Entry>) {
     let index_path = dir.join("MEMORY.md");
     let index = std::fs::read_to_string(&index_path).unwrap_or_default();
     if index_path.is_file() {
@@ -397,6 +407,7 @@ fn auto_entries(dir: &Path, source_root: &Path, today: NaiveDate, scope: &mut Sc
             source,
             stale: !flags.is_empty(),
             flags,
+            enforced_by: hookrules::enforced_by(&text, rules_dir),
             used: vec![],
         });
     }
@@ -433,6 +444,7 @@ fn auto_entries(dir: &Path, source_root: &Path, today: NaiveDate, scope: &mut Sc
             source: vec![],
             stale: !flags.is_empty(),
             flags,
+            enforced_by: None,
             used: vec![],
         });
     }
@@ -468,6 +480,20 @@ pub fn render(inv: &Inventory) -> String {
     for scope in &inv.scopes {
         let es: Vec<&Entry> = inv.entries.iter().filter(|e| e.scope == scope.id).collect();
         out.push(String::new());
+        if scope.id == "hooks" {
+            out.push(format!("{} · {} rule{}", scope.label, inv.hooks.len(), if inv.hooks.len() == 1 { "" } else { "s" }));
+            for h in &inv.hooks {
+                let problem = h.problem.as_ref().map(|p| format!("  [{p}]")).unwrap_or_default();
+                out.push(format!(
+                    "  {:<6} {:<28} {}  ({}){problem}",
+                    h.action.as_deref().unwrap_or("?"),
+                    clip(&h.name, 28),
+                    clip(h.matches.as_deref().unwrap_or("-"), 60),
+                    h.applies
+                ));
+            }
+            continue;
+        }
         if scope.id == "auto" {
             let stale = es.iter().filter(|e| e.stale).count();
             out.push(format!("{} · {} entries, {} stale", scope.label, es.len(), stale));

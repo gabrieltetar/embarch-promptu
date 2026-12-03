@@ -13,6 +13,7 @@ mod config;
 mod footer;
 mod frontmatter;
 mod hook;
+mod hookrules;
 mod inventory;
 mod lint;
 mod mustache;

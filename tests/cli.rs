@@ -346,7 +346,7 @@ fn the_inventory_groups_and_flags_the_fixture() {
     assert_eq!(inv["memory"]["chosen_by"], "default");
     assert_eq!(inv["memory"]["source_root"], repo.to_string_lossy().as_ref());
     let scopes: Vec<&str> = inv["scopes"].as_array().unwrap().iter().map(|s| s["id"].as_str().unwrap()).collect();
-    assert_eq!(scopes, ["user", "auto", "project"]);
+    assert_eq!(scopes, ["user", "auto", "project", "hooks"]);
     assert_eq!(inv["scopes"][1]["domains"], json!(["testing", "tooling"]));
     assert_eq!(inv["scopes"][2]["domains"], json!(["Build", "Git"]));
 
@@ -696,4 +696,83 @@ fn a_shell_write_to_a_memory_index_warns_and_names_edit_and_a_read_is_silent() {
     for cmd in [format!("cat {i}"), format!("grep -n tooling {i} 2>&1"), format!("wc -l {i} > /dev/null"), "echo x >> /tmp/MEMORY.md".to_string(), format!("echo x >> {}", dir.join("soak-test.md").display())] {
         silent(&s.hook(&bash(cmd)));
     }
+}
+
+fn rule(name: &str, enabled: bool, action: &str, extra: &str) -> String {
+    format!("---\nname: {name}\nenabled: {enabled}\nevent: bash\naction: {action}\n{extra}---\nMessage body.\n")
+}
+
+fn hook_fixture(s: &Scratch, repo: &Path) -> PathBuf {
+    let rules = s.root.join("rules");
+    std::fs::create_dir_all(&rules).unwrap();
+    std::fs::write(rules.join("no-force.md"), rule("no-force", true, "block", "pattern: git push --force\n")).unwrap();
+    std::fs::write(rules.join("off.md"), rule("off", false, "warn", "pattern: x\n")).unwrap();
+    std::fs::write(rules.join("scoped.md"), rule("scoped", true, "warn", "cwd: /work/.*\nconditions:\n  - field: command\n    operator: regex_match\n    pattern: rm -rf\n  - field: file_path\n    operator: contains\n    pattern: build\n")).unwrap();
+    std::fs::write(rules.join("plain.md"), "no frontmatter at all\n").unwrap();
+    std::fs::write(rules.join("odd.md"), rule("odd", true, "explode", "pattern: y\n")).unwrap();
+    std::fs::create_dir_all(repo.join(".claude")).unwrap();
+    std::fs::write(repo.join(".claude/hookify.local-one.local.md"), rule("local-one", true, "warn", "pattern: TODO\n")).unwrap();
+    std::fs::write(repo.join(".claude/hookify.skipped.local.md"), rule("skipped", false, "warn", "pattern: z\n")).unwrap();
+    std::fs::write(repo.join(".claude/hookify.notlocal.md"), rule("notlocal", true, "warn", "pattern: z\n")).unwrap();
+    rules
+}
+
+fn hook<'a>(inv: &'a Value, name: &str) -> &'a Value {
+    inv["hooks"].as_array().unwrap().iter().find(|h| h["name"] == name).unwrap_or_else(|| panic!("{name}"))
+}
+
+#[test]
+fn the_inventory_lists_enabled_hook_rules_from_both_folders() {
+    let s = Scratch::new("hooks");
+    let repo = s.repo("app");
+    let rules = hook_fixture(&s, &repo);
+    std::fs::write(s.root.join("cfg/config.toml"), format!("hook_rules_dir = \"{}\"\n", rules.display())).unwrap();
+    let inv = inventory(&s, &repo);
+
+    let names: Vec<&str> = inv["hooks"].as_array().unwrap().iter().map(|h| h["name"].as_str().unwrap()).collect();
+    assert_eq!(names, ["no-force", "odd", "plain", "scoped", "local-one"]);
+    let h = hook(&inv, "no-force");
+    assert_eq!((h["action"].as_str(), h["matches"].as_str(), h["applies"].as_str()), (Some("block"), Some("git push --force"), Some("everywhere")));
+    assert_eq!(h["file"], rules.join("no-force.md").to_string_lossy().as_ref());
+    assert_eq!(h["problem"], Value::Null);
+    let h = hook(&inv, "scoped");
+    assert_eq!(h["matches"], "command regex_match rm -rf and file_path contains build");
+    assert_eq!(h["applies"], "folders matching /work/.*");
+    let h = hook(&inv, "local-one");
+    assert_eq!((h["source"].as_str(), h["applies"].as_str()), (Some("repo"), Some("this repo")));
+    assert!(hook(&inv, "plain")["problem"].as_str().unwrap().contains("no frontmatter"));
+    assert!(hook(&inv, "odd")["problem"].as_str().unwrap().contains("unknown action"));
+    assert_eq!(inv["scopes"][3]["files"].as_array().unwrap().len(), 5);
+
+    let o = s.cmd(&repo).arg("memory").output().unwrap();
+    let text = String::from_utf8_lossy(&o.stdout).to_string();
+    assert!(text.contains("Hooks · 5 rules") && text.contains("no-force") && text.contains("[no frontmatter]"), "{text}");
+}
+
+#[test]
+fn with_no_rules_folder_only_the_repos_hookify_rules_are_listed() {
+    let s = Scratch::new("hooks-unset");
+    let repo = s.repo("app");
+    hook_fixture(&s, &repo);
+    let inv = inventory(&s, &repo);
+    let names: Vec<&str> = inv["hooks"].as_array().unwrap().iter().map(|h| h["name"].as_str().unwrap()).collect();
+    assert_eq!(names, ["local-one"]);
+}
+
+#[test]
+fn a_memory_entry_with_an_enforced_by_line_names_the_rule_file() {
+    let s = Scratch::new("hooks-enforced");
+    let repo = s.repo("app");
+    let rules = hook_fixture(&s, &repo);
+    std::fs::write(s.root.join("cfg/config.toml"), format!("hook_rules_dir = \"{}\"\n", rules.display())).unwrap();
+    let dir = s.seed(&repo);
+    let first = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).filter(|p| p.file_name().unwrap() != "MEMORY.md").min().unwrap();
+    let mut body = std::fs::read_to_string(&first).unwrap();
+    body.push_str("\nEnforced by hook-rules/no-force.md\n");
+    std::fs::write(&first, body).unwrap();
+    let inv = inventory(&s, &repo);
+    let e = entry(&inv, first.file_name().unwrap().to_str().unwrap());
+    assert_eq!(e["enforced_by"], rules.join("no-force.md").to_string_lossy().as_ref());
+    let others = inv["entries"].as_array().unwrap().iter().filter(|e| e["enforced_by"] != Value::Null).count();
+    assert_eq!(others, 1);
 }
