@@ -1,6 +1,6 @@
 # Promptu: design forks for the owner
 
-Choices the approved design does not settle, met while building. **No agent decides one.** An open fork runs on a provisional default, the most reversible one, until the owner picks; the default is marked. Ranked by consequence within each step. Step 1 (memory): F1–F10. Step 2 (the terminal pass): S1–S8. Step 3 (the chat, desk Start work, the Memory menu): P1–P19. Step 4 (the weekly pass): W1–W24. Step 5 (the 💡 linker's kinds): L1–L22, at the end.
+Choices the approved design does not settle, met while building. **No agent decides one.** An open fork runs on a provisional default, the most reversible one, until the owner picks; the default is marked. Ranked by consequence within each step. Step 1 (memory): F1–F10. Step 2 (the terminal pass): S1–S8. Step 3 (the chat, desk Start work, the Memory menu): P1–P19. Step 4 (the weekly pass): W1–W24. Step 5 (the 💡 linker's kinds): L2–L17, L20, L22, at the end.
 
 **Decided by the owner on 2026-10-29:** F1 (a), F2 (b), F3 (d) in `embarch-umbrella`, F4 (b); each is marked below and recorded as a numbered decision in `embarch-doc/embarch-promptu/decisions.md`. **F5–F10 are open.**
 
@@ -636,7 +636,7 @@ The replay is a model call per prompt per side, up to ten a pattern.
 
 ## Step 5: the 💡 linker's kinds (EMB-403, 2026-11-25)
 
-Every choice below is the step 5 plan's recommendation as the filed issues state it, built unless the owner strikes it. Numbered `L<choice>` after the plan's own numbering; ranked by consequence, the riskiest five first, then in plan order. L1, L18, L19 and L21 are choices the plan made that no filed issue records.
+Every choice below is the step 5 plan's recommendation as the filed issues state it, built unless the owner strikes it. Numbered `L<choice>` after the plan's own numbering; ranked by consequence, the riskiest five first, then in plan order. L1, L18, L19 and L21 were withdrawn on 2026-12-04 (the owner voided those four plan choices); nothing is built on them.
 
 ### L11. The cue-word gate — open, built on its recommendation (EMB-403)
 
@@ -672,10 +672,6 @@ Every choice below is the step 5 plan's recommendation as the filed issues state
 - (b) Let each unit define its own shape and reconcile in review: faster to start, and the chat, atlas, API and desk units then disagree.
 
 **Recommendation: (a). A shape fixed here costs a doc edit to change; one found wrong after four units cost four.**
-
-### L1. The plan's choice 1 is not recorded — open (EMB-403)
-
-The step 5 plan numbers 22 choices; the filed issues (EMB-404 to EMB-415) state 2 to 17, 20 and 22. Choice 1 is stated in none of them, so this fork records no default and no alternative: **the plan's choice 1 is not recorded in any filed issue and is the owner's to state.** Nothing is built on it until he does.
 
 ### L4. Symbols and nodes from the atlas only — open, built on its recommendation (EMB-403)
 
@@ -754,24 +750,12 @@ The step 5 plan numbers 22 choices; the filed issues (EMB-404 to EMB-415) state 
 
 **Recommendation: (a).**
 
-### L18. The plan's choice 18 is not recorded — open (EMB-403)
-
-The step 5 plan numbers 22 choices; the filed issues (EMB-404 to EMB-415) state 2 to 17, 20 and 22. Choice 18 is stated in none of them, so this fork records no default and no alternative: **the plan's choice 18 is not recorded in any filed issue and is the owner's to state.** Nothing is built on it until he does.
-
-### L19. The plan's choice 19 is not recorded — open (EMB-403)
-
-The step 5 plan numbers 22 choices; the filed issues (EMB-404 to EMB-415) state 2 to 17, 20 and 22. Choice 19 is stated in none of them, so this fork records no default and no alternative: **the plan's choice 19 is not recorded in any filed issue and is the owner's to state.** Nothing is built on it until he does.
-
 ### L20. The instrument words — open, built on its recommendation (EMB-403)
 
 - **(a) An instrument is offered when the draft names one or carries instrument, supply, PSU, load, meter, multimeter, DMM, scope, oscilloscope, analyzer or SMU, since a declaration has only a name and a protocol to match** — *recommendation, built.*
 - (b) Always offer every declared instrument: a bench has few, but each draft then carries them. (c) Names only: misses "set the load".
 
 **Recommendation: (a).**
-
-### L21. The plan's choice 21 is not recorded — open (EMB-403)
-
-The step 5 plan numbers 22 choices; the filed issues (EMB-404 to EMB-415) state 2 to 17, 20 and 22. Choice 21 is stated in none of them, so this fork records no default and no alternative: **the plan's choice 21 is not recorded in any filed issue and is the owner's to state.** Nothing is built on it until he does.
 
 ### L22. Real Haiku fixtures wait for the review unit — open, built on its recommendation (EMB-403)
 
