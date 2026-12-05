@@ -55,7 +55,7 @@ I3 refuses a `## ` header the index did not have. A project with no `MEMORY.md` 
 
 The hook sees Write, Edit and MultiEdit. A shell redirect, `sed -i`, `cp` or `mv` into a memory folder goes unchecked (a rename by `mv` is the case the memory test found).
 
-- (a) Accept it `promptu memory check` and the menu's flags still show the result afterwards.
+- (a) Accept it — *provisional default.* `promptu memory check` and the menu's flags still show the result afterwards.
 - (b) A PreToolUse on Bash that refuses a command naming a memory folder as a write target. Heuristic: shell syntax is open-ended, and false refusals on reads are likely.
 - (c) A PostToolUse after any tool that re-checks memory files changed since the last check. Needs state between calls.
 
@@ -69,7 +69,7 @@ The hook sees Write, Edit and MultiEdit. A shell redirect, `sed -i`, `cp` or `mv
 
 Claude Code also has subagent memory (`agent-memory/`, `agent-memory-local/`, each with its own `MEMORY.md`) and `<config home>/memory/personal/`. None exists on the development machine.
 
-- (a) Auto memory only
+- (a) Auto memory only — *provisional default.*
 - (b) Also those folders, with the same checks.
 - (c) Any file named `MEMORY.md`, wherever it is.
 
@@ -81,7 +81,7 @@ Claude Code also has subagent memory (`agent-memory/`, `agent-memory-local/`, ea
 
 T1–T5 run on every write to a topic file, so fixing a typo in an unlabelled file earns a T2. In block mode, an unrelabelled project's next body edit is refused until its labels are added.
 
-- (a) Checked on every write Matches the live rule "when you write or update an auto-memory file, add `kind:`": labels arrive as files are touched.
+- (a) Checked on every write — *provisional default.* Matches the live rule "when you write or update an auto-memory file, add `kind:`": labels arrive as files are touched.
 - (b) Only when the write touches the frontmatter.
 
 **Recommendation: (a).** Three projects were not in tonight's relabelling, 18 of their files carry an error today [measured on copies]; (a) relabels them as they are used.
@@ -92,7 +92,7 @@ T1–T5 run on every write to a topic file, so fixing a typo in an unlabelled fi
 
 Warnings go to Claude only (`additionalContext`). `systemMessage` would also show the owner one line per warned write.
 
-- (a) Claude only
+- (a) Claude only — *provisional default.*
 - (b) Both, while warn mode lasts, so the owner sees what block mode would refuse.
 
 **Recommendation: (a).** The hook's job is to get Claude to fix the file; `promptu memory` shows the owner the state whenever he looks.
@@ -103,7 +103,7 @@ Warnings go to Claude only (`additionalContext`). `systemMessage` would also sho
 
 The inventory lists a `CLAUDE.md` as one entry per `## ` section.
 
-- (a) Per section The menu opens the file at the section.
+- (a) Per section — *provisional default.* The menu opens the file at the section.
 - (b) Per top-level bullet. Finer, but well over a hundred entries for a large global file.
 
 **Recommendation: (a).**
@@ -114,7 +114,7 @@ The inventory lists a `CLAUDE.md` as one entry per `## ` section.
 
 Six hex digits are 24 bits. Two topic files in one project share an id with probability about n² / 33.5 million: about 1 in 33,000 at 32 files.
 
-- (a) Accept it
+- (a) Accept it — *provisional default.*
 - (b) `memory check` warns on a collision, and the footer writer uses eight digits for the colliding pair.
 
 **Recommendation: (a)** at today's folder sizes; (b) is cheap if a folder grows past a few hundred files.
@@ -317,7 +317,7 @@ SYNTHESIS §12 seeded "Ctrl+Shift+Enter runs the pass", to check against VS Code
 
 After a pass ran, failed or was skipped, the next Enter sends, even if the owner clears the draft and types a new first prompt.
 
-- **(a) One pass per task start; a forced pattern runs another**
+- **(a) One pass per task start; a forced pattern runs another** — *provisional default.*
 - (b) Light again whenever the draft holds no footer and differs from the last rough prompt.
 
 **Recommendation: (a).**
@@ -385,7 +385,7 @@ The Usage icon reads the one source the chat has, the `rate_limit_event` a chat'
 
 Review F11 bounded Promptu's hold on a chat's process: it holds only while the chat's page shows and the run's last step is under 10 minutes old, so an idle close can now meet a dialog still open (left on a hidden page, or left alone), and a crash always could. The run stops then (the owner's brief: "an active run is still aborted on close"); what the owner sees was left open. Built: (a).
 
-- **(a) One line under the input and the draft as typed; Start work's starter waits in the draft, unsent** "Promptu: the chat's process closed while its dialog was open", taken by the next page that shows the chat, as any failure is.
+- **(a) One line under the input and the draft as typed; Start work's starter waits in the draft, unsent** — *provisional default.* "Promptu: the chat's process closed while its dialog was open", taken by the next page that shows the chat, as any failure is.
 - (b) Nothing: the dialog goes without a word, as round 1's fix had it.
 - (c) As P2: Start work's starter is sent. Sending starts the chat's process again unasked, the moment it closed.
 
@@ -397,7 +397,7 @@ Review F11 bounded Promptu's hold on a chat's process: it holds only while the c
 
 Review F13: a single-select pre-fill whose Other text is cleared, with no option picked, has no answer. It must never show as "changed by you" while sending nothing. Built: (a).
 
-- **(a) A hint on the row, nothing sent, the pre-fill standing; the page's buttons still work** "needs an answer: pick one or type it; empty, it stays as it was".
+- **(a) A hint on the row, nothing sent, the pre-fill standing; the page's buttons still work** — *provisional default.* "needs an answer: pick one or type it; empty, it stays as it was".
 - (b) The same hint, and Next/Done disabled until it has an answer (Accept all and Esc still end the page).
 - (c) Snap it back to the source's own as it empties. Fights the owner while he retypes.
 
@@ -411,7 +411,7 @@ The owner's answers to step 4's five questions are decisions 43–47. The choice
 
 Decision 46 re-proposes open lines, but the pack's own window is unsaid.
 
-- **(a) The seven local days before the run's day, plus carried events** A Wednesday run reads the previous Wednesday to Tuesday, ISO week id of the run's day.
+- **(a) The seven local days before the run's day, plus carried events** — *provisional default.* A Wednesday run reads the previous Wednesday to Tuesday, ISO week id of the run's day.
 - (b) Everything since the last successful `pack` (`week/packed.json`'s `through`), capped at the transcripts' 30 days. A missed week is caught up and nothing is read twice.
 - (c) A calendar week, Monday to Sunday.
 
@@ -421,7 +421,7 @@ Decision 46 re-proposes open lines, but the pack's own window is unsaid.
 
 The pack is model-free, so "redirected message" needs a mechanical candidate rule.
 
-- **(a) An owner message after the first that follows an interrupt, or opens with a negation or correction phrase; the drafter judges each** The phrase list is in the code, lint-free and generic.
+- **(a) An owner message after the first that follows an interrupt, or opens with a negation or correction phrase; the drafter judges each** — *provisional default.* The phrase list is in the code, lint-free and generic.
 - (b) Every owner message after the first is a candidate: nothing is missed, and the drafter reads about three times the text.
 - (c) Only messages after an interrupt: precise, misses a typed "no, not that".
 
@@ -441,7 +441,7 @@ Decision 47 fixes the first cut as a commit; how one is tied to a session is ope
 
 Decision 43 settles pattern lines. A memory line changes a file Claude Code reads on every session.
 
-- **(a) Written directly into the project's memory folder, through the §3 and §4 checks, on `apply`** The owner approved the line; the files are his, outside every repo.
+- **(a) Written directly into the project's memory folder, through the §3 and §4 checks, on `apply`** — *provisional default.* The owner approved the line; the files are his, outside every repo.
 - (b) Written to `proposed/` and left for the owner to move by hand: nothing reaches memory unseen, and nothing learnt is applied without a second step.
 - (c) Offered as a prompt to Claude in the project, which writes it under the `CLAUDE.md` labels rule.
 
@@ -451,7 +451,7 @@ Decision 43 settles pattern lines. A memory line changes a file Claude Code read
 
 Decision 30 says the sheet is "a Markdown file applied with `promptu week apply`".
 
-- **(a) `sheet.md` is a view; marks go through `week mark`, which the `/embarch-promptu:review` skill and the Desk call** One source of truth, `sheet.json`.
+- **(a) `sheet.md` is a view; marks go through `week mark`, which the `/embarch-promptu:review` skill and the Desk call** — *provisional default.* One source of truth, `sheet.json`.
 - (b) The owner edits the `- [x]` boxes in `sheet.md`, and `apply` reads them. Matches decision 30's wording, but needs a merge when the Desk and the file disagree.
 
 **Recommendation: (a)**, with (b) added later as a reader of the boxes into `mark`, if the owner wants to edit in a text editor.
@@ -460,7 +460,7 @@ Decision 30 says the sheet is "a Markdown file applied with `promptu week apply`
 
 ### W6. The drafter's limits — open
 
-- **(a) `week_model = "opus"`, effort `medium`, `week_timeout_s = 900`** Opus is decision 14's; the effort and the time are not measured.
+- **(a) `week_model = "opus"`, effort `medium`, `week_timeout_s = 900`** — *provisional default.* Opus is decision 14's; the effort and the time are not measured.
 - (b) Effort `high`, timeout 1800.
 - (c) Sonnet, as the pass uses: cheaper, and the owner has not seen its sheets.
 
@@ -470,7 +470,7 @@ Decision 30 says the sheet is "a Markdown file applied with `promptu week apply`
 
 Decision 47 says to replay 3 to 5 real past prompts.
 
-- **(a) Offline: up to five of the week's real runs of that pattern, re-planned by `prep --offline` with the proposed set, comparing the questions asked before and after** No model, deterministic, testable.
+- **(a) Offline: up to five of the week's real runs of that pattern, re-planned by `prep --offline` with the proposed set, comparing the questions asked before and after** — *provisional default.* No model, deterministic, testable.
 - (b) With the model: each replay runs the pass and `render`, so fills are compared too. About five model calls a pattern line.
 - (c) A real run by the owner of each: too slow for a weekly sheet.
 
@@ -482,7 +482,7 @@ Decision 47 says to replay 3 to 5 real past prompts.
 
 A terminal run's edit is read from its draft (decision 44), which `prep` prunes after 7 days.
 
-- **(a) Until a pack has covered its date, at most 35 days**
+- **(a) Until a pack has covered its date, at most 35 days** — *provisional default.*
 - (b) Seven days as now, which loses the edits of a week skipped or failed.
 - (c) Never pruned, as `log/` is.
 
@@ -492,7 +492,7 @@ A terminal run's edit is read from its draft (decision 44), which `prep` prunes 
 
 Decision 45 says `status` computes it; the grace is open.
 
-- **(a) The latest scheduled instant S after the timer was installed has passed by two hours with no run started at or after S; a failed run is not missed** `Persistent=true` runs on wake, usually within minutes.
+- **(a) The latest scheduled instant S after the timer was installed has passed by two hours with no run started at or after S; a failed run is not missed** — *provisional default.* `Persistent=true` runs on wake, usually within minutes.
 - (b) Grace zero: any gap is missed.
 - (c) A failed run counts as missed.
 
@@ -502,7 +502,7 @@ Decision 45 says `status` computes it; the grace is open.
 
 A footer says `board:other`, not what the owner typed. The text is in `runs/<run>.json`, which `prep` prunes after 7 days, while a pack reads a window of seven days plus the run's day.
 
-- **(a) Read it from `runs/<run>.json` when the file is still there, and say nothing when it is not** No new state; the oldest day of a window may lack the text.
+- **(a) Read it from `runs/<run>.json` when the file is still there, and say nothing when it is not** — *provisional default.* No new state; the oldest day of a window may lack the text.
 - (b) Copy the answers into `log/<run>.json` at `render`, which is never pruned: the text always survives, and the log grows by the owner's typed words.
 - (c) Keep `runs/` until packed, as W8 does for drafts.
 
@@ -512,7 +512,7 @@ A footer says `board:other`, not what the owner typed. The text is in `runs/<run
 
 A terminal run's `drafts/<run>.md` is its edit baseline (decision 44), but `render` writes a draft for a chat run too, so a draft alone does not say the prompt was sent.
 
-- **(a) A draft that differs from `rendered` is an edit (`source: "draft"`); one equal to it says nothing, and the run is `sent: null`** A changed file was changed on purpose.
+- **(a) A draft that differs from `rendered` is an edit (`source: "draft"`); one equal to it says nothing, and the run is `sent: null`** — *provisional default.* A changed file was changed on purpose.
 - (b) Any draft counts as the sent prompt, equal or not: no run with a draft is `unknown`, and a chat run never sent counts as an unedited send.
 - (c) Ignore a draft unless the transcript shows a terminal question.
 
@@ -522,7 +522,7 @@ A terminal run's `drafts/<run>.md` is its edit baseline (decision 44), but `rend
 
 The chat's card shows "running now", and the contract's `run.json` had only `ok` and `failed`.
 
-- **(a) `week run` writes `run.json` at its start with `status: "running"` and `finished: null`, and rewrites it at the end; `status` reads a `running` record younger than two hours as running** A crashed run stops reading as running after two hours; the drafter's timeout is at most an hour.
+- **(a) `week run` writes `run.json` at its start with `status: "running"` and `finished: null`, and rewrites it at the end; `status` reads a `running` record younger than two hours as running** — *provisional default.* A crashed run stops reading as running after two hours; the drafter's timeout is at most an hour.
 - (b) A lock file beside `run.json`, held while the run lives: exact, but a second state file.
 - (c) Never report it: the card shows the last finished run only.
 
@@ -532,7 +532,7 @@ The chat's card shows "running now", and the contract's `run.json` had only `ok`
 
 The contract said a line that fails the guard is dropped, and the sheet's `status` has `failed`; the reply's shape was not fixed.
 
-- **(a) The reply is `{ "lines": [...], "patterns": { "<name>": "<whole file>" } }`, one whole file per changed pattern shared by every line that changes it. A line with no kind, no text or no pack event is dropped and counted; a line whose target does not exist, whose proposed file fails to parse or lint, or whose memory file fails the T checks stays as `failed` with its error** The owner sees what the drafter tried and why it failed; a failed line is retried by `apply` and carries over (§10).
+- **(a) The reply is `{ "lines": [...], "patterns": { "<name>": "<whole file>" } }`, one whole file per changed pattern shared by every line that changes it. A line with no kind, no text or no pack event is dropped and counted; a line whose target does not exist, whose proposed file fails to parse or lint, or whose memory file fails the T checks stays as `failed` with its error** — *provisional default.* The owner sees what the drafter tried and why it failed; a failed line is retried by `apply` and carries over (§10).
 - (b) Drop every failing line and count it, as §14.2 first said: a cleaner sheet, but a good idea with a typo vanishes.
 - (c) One whole file per line: no shared file, but two lines on one pattern then conflict at `apply`.
 
@@ -542,7 +542,7 @@ The contract said a line that fails the guard is dropped, and the sheet's `statu
 
 Decision 14 says every event gets a proposal; most need no change. The contract left `no-change` lines `open` until marked.
 
-- **(a) A `no-change` line is written with `verdict: "cut"` and `status: "cut"`, reason in `text`** It never counts as waiting, so the Desk badge and `week status` count only real proposals; the owner can still `week mark ... --verdict approve` one he disagrees with.
+- **(a) A `no-change` line is written with `verdict: "cut"` and `status: "cut"`, reason in `text`** — *provisional default.* It never counts as waiting, so the Desk badge and `week status` count only real proposals; the owner can still `week mark ... --verdict approve` one he disagrees with.
 - (b) Leave them `open`: every event waits for a tick, and a week of 40 runs shows 40 open lines for nothing to do.
 
 **Recommendation: (a).** `week apply` ignores `no-change` lines either way.
@@ -551,7 +551,7 @@ Decision 14 says every event gets a proposal; most need no change. The contract 
 
 `draft` supersedes the earlier open sheet (decision 46) and should carry its open and failed lines.
 
-- **(a) Supersede and keep the same week's marks now; carry the earlier sheet's open and failed lines when the pack holds `carried` events (EMB-274)** The pack is the account of the week, and the drafter re-proposes carried events like any other, so the carry needs no code in `draft` once the pack builds it.
+- **(a) Supersede and keep the same week's marks now; carry the earlier sheet's open and failed lines when the pack holds `carried` events (EMB-274)** — *provisional default.* The pack is the account of the week, and the drafter re-proposes carried events like any other, so the carry needs no code in `draft` once the pack builds it.
 - (b) Have `draft` copy the earlier lines into the new sheet itself: works before EMB-274, but the drafter never sees them and cannot merge a carried line with a new one.
 
 **Recommendation: (a).** Built in EMB-274: the pack's `carried` events carry them, and `draft` needed no change.
@@ -560,7 +560,7 @@ Decision 14 says every event gets a proposal; most need no change. The contract 
 
 EMB-274 built the session events. The contract tied a commit to a session through `git log` by `user.email` (W3 a); the pack is meant to be read-only and offline, and a commit a subagent made is in the subagent's transcript, not always in the checkout's reach of the session's dates.
 
-- **(a) A commit is a `git commit` call in the session's transcript or a subagent's whose result shows git's `[<branch> <hash>]` line; the pack runs no `git`. A session is any top-level transcript in the projects folder whose first record's local date is in the window, in every project, not only those with a run** It sees what Claude committed, including from subagents, and needs no checkout, no `user.email` and no `git` on `PATH`. It misses a commit the owner makes by hand in a terminal, and it counts a commit later undone.
+- **(a) A commit is a `git commit` call in the session's transcript or a subagent's whose result shows git's `[<branch> <hash>]` line; the pack runs no `git`. A session is any top-level transcript in the projects folder whose first record's local date is in the window, in every project, not only those with a run** — *provisional default.* It sees what Claude committed, including from subagents, and needs no checkout, no `user.email` and no `git` on `PATH`. It misses a commit the owner makes by hand in a terminal, and it counts a commit later undone.
 - (b) W3 a as written: `git log` in the session's `cwd` by the owner's email, dates between the session's start and its end plus an hour. Sees hand commits; two sessions in one checkout share commits, a deleted worktree sees none, and the pack then needs `git`.
 - (c) Both, the union by hash.
 
@@ -570,7 +570,7 @@ EMB-274 built the session events. The contract tied a commit to a session throug
 
 Decision 43 says one commit per line, and the contract says `apply` checks out the branch. Two things it leaves open: a pattern's file is whole, so two lines for one pattern cannot be committed separately; and `apply` switches the owner's checkout to the week's branch.
 
-- **(a) One commit per changed pattern, carrying every approved line for it (its message names the line ids; each line records that SHA), and the owner's original branch checked out again when `apply` ends** The version is bumped once per apply, the file changes once, and the owner's working branch is where he left it.
+- **(a) One commit per changed pattern, carrying every approved line for it (its message names the line ids; each line records that SHA), and the owner's original branch checked out again when `apply` ends** — *provisional default.* The version is bumped once per apply, the file changes once, and the owner's working branch is where he left it.
 - (b) One commit per line, the later lines of a pattern empty or rejected: the version would bump twice for one file.
 - (c) Leave the checkout on `promptu/week-<week>`: the owner sees the result at once, but his next edit lands on the wrong branch.
 
@@ -580,7 +580,7 @@ Decision 43 says one commit per line, and the contract says `apply` checks out t
 
 Contract §10 says an `external` line is `applied` only when the owner marks it so with `week mark`, and §14.4 says marking a line `applied` is refused.
 
-- **(a) `mark` refuses `applied`; an `external` line stays `open` until cut, and a sheet with one never settles** The two sentences agree on exit 2, and nothing is done by Promptu for an `external` line.
+- **(a) `mark` refuses `applied`; an `external` line stays `open` until cut, and a sheet with one never settles** — *provisional default.* The two sentences agree on exit 2, and nothing is done by Promptu for an `external` line.
 - (b) `mark --verdict done` for `external` lines only, setting `applied`: matches §10, adds a verdict.
 
 **Recommendation: (b)** when the Desk's section needs to clear an `external` line; (a) until then.
@@ -589,7 +589,7 @@ Contract §10 says an `external` line is `applied` only when the owner marks it 
 
 The timer and the chat's run-now can fire together. A run killed part-way must not block the next one, and W12's `running` record alone cannot refuse a second run.
 
-- **(a) A lock file `week/run.lock` holding `{ pid, week, started }`, created exclusively; held while the run lives; removed on every normal end. A lock is stale when its pid is gone (`/proc/<pid>`, where `/proc` exists) or it is over two hours old; the next run renames it away, settles the dead run's `run.json` as `failed` with an `interrupted` error, and goes on. A live lock exits 4 with nothing written** No dependency, no `flock` binding, and a `kill -9` heals itself.
+- **(a) A lock file `week/run.lock` holding `{ pid, week, started }`, created exclusively; held while the run lives; removed on every normal end. A lock is stale when its pid is gone (`/proc/<pid>`, where `/proc` exists) or it is over two hours old; the next run renames it away, settles the dead run's `run.json` as `failed` with an `interrupted` error, and goes on. A live lock exits 4 with nothing written** — *provisional default.* No dependency, no `flock` binding, and a `kill -9` heals itself.
 - (b) An OS advisory lock (`flock`): released by the kernel at death with no stale case, but needs a libc binding and does not carry across the network filesystems or Windows.
 - (c) Only W12's record: a second run starts and overwrites the first's.
 
@@ -599,7 +599,7 @@ The timer and the chat's run-now can fire together. A run killed part-way must n
 
 Decision 45 had `week timer` write the units and `timer.json`; it now prints them and installs nothing, so nothing writes `installed`, which `missed` needs.
 
-- **(a) `week timer --enabled` writes `week/timer.json` with the current instant; the README says to run it after enabling the timer** Promptu's own state only; the owner's step stays his.
+- **(a) `week timer --enabled` writes `week/timer.json` with the current instant; the README says to run it after enabling the timer** — *provisional default.* Promptu's own state only; the owner's step stays his.
 - (b) `status` asks `systemctl --user is-enabled`: exact, but decision 45 rejected asking the scheduler.
 - (c) The first `week run --scheduled` writes it: no extra step, but a timer that never fires is never noticed as missed.
 
@@ -609,7 +609,7 @@ Decision 45 had `week timer` write the units and `timer.json`; it now prints the
 
 `AskUserQuestion` gives each question a free-text "Other" beside its options, and a line has a verdict and a note.
 
-- **(a) Options `Keep ✓` and `Cut ✕`; the free text is a note on a kept line** A cut needs no reason on the sheet, and a note is most often a remark on something the owner wants applied.
+- **(a) Options `Keep ✓` and `Cut ✕`; the free text is a note on a kept line** — *provisional default.* A cut needs no reason on the sheet, and a note is most often a remark on something the owner wants applied.
 - (b) A third option `Cut ✕ with a note`: a cut can carry its reason, but every page grows a third choice.
 - (c) The free text cuts the line: matches "I typed something because I objected", but loses a kept-with-a-remark answer.
 
