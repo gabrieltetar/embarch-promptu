@@ -1,6 +1,6 @@
 # Promptu: the contract
 
-**Version 1, 2026-10-29.** The interfaces Promptu's five build steps share. Build step 1 (memory) owns §1–§5 and the memory id in §6.3; build step 2 (the terminal pass) owns §6's writer, §7 and §8; build step 3 (the chat and Start work) added `used` to §5, `prep --start` to §7.8 and `promptu patterns` (§7.9). All three are built and tested, and what §11 lists is fixed. **Build step 4 (the weekly pass, §9, §10 and §14)** is specified here before it is built (decision 3): its shapes are fixed from the day this contract says so, and the step that builds them may add to them but not change what §11 fixes. Its first-cut heuristics are provisional in [forks](forks.md) W1–W9. **Build step 5 (the chat's 💡 linker, §15)** is specified the same way: it changes no `promptu` command, file or JSON, and fixes the shapes the chat, the atlas, `embarch-api` and the desk code against; its choices are forks L1–L22.
+**Version 1, 2026-10-29.** The interfaces Promptu's five build steps share. Build step 1 (memory) owns §1–§5 and the memory id in §6.3; build step 2 (the terminal pass) owns §6's writer, §7 and §8; build step 3 (the chat and Start work) added `used` to §5, `prep --start` to §7.8 and `promptu patterns` (§7.9). All three are built and tested, and what §11 lists is fixed. **Build step 4 (the weekly pass, §9, §10 and §14)** is specified here before it is built (decision 3): its shapes are fixed from the day this contract says so, and the step that builds them may add to them but not change what §11 fixes. Its first-cut heuristics are provisional in [forks](forks.md) W1–W9. **Build step 5 (the chat's 💡 linker, §15)** is specified the same way: it changes no `promptu` command, file or JSON, and fixes the shapes the chat, the atlas, `embarch-api` and the desk code against; its choices are forks L2–L17, L20 and L22.
 
 `[measured]` marks a fact checked against Claude Code 2.1.287 on 2026-10-29, either by running it or by reading its bundle; `[assumed]` marks one that was not. Every example is invented.
 
@@ -640,7 +640,7 @@ One week's ✓/✕ sheet, `week/<week>/sheet.json` (§14.1), written by `promptu
 - **From decision 42, fixed:** `promptu original`'s output and exit codes (§8.5), the log entry's fields (§8.4), the footer's `rewritten=yes`. `stats`' output may grow.
 - **From step 4, fixed:** the `week` commands' names, arguments, exit codes and the shape of their JSON (§14.4), `promptu desk --json` (§9), `sheet.json`'s fields, `kind`s, `verdict`s and `status`es (§10), the week folder's layout and each file's name (§14.1), the config keys' names and meaning (§14.2), the pack's record kinds and their fields (§14.5), and the timer units' names (§14.4). The first cut's heuristics, marked provisional in [forks](forks.md) W1–W9, are not fixed: they may change behind these shapes.
 - **Open until built:** nothing in §9–§10 and §14; step 4 may add to them within §0's rules.
-- **From step 5:** nothing in §0 to §14 changes. §15's reference entry, kinds table and the three read surfaces' JSON are fixed once the unit that builds each lands, and may grow by §0's rules. The table's caps, cue words and written forms are the plan's recommendations, forks L1–L22: the owner may strike any, and a struck row changes §15 first.
+- **From step 5:** nothing in §0 to §14 changes. §15's reference entry, kinds table and the three read surfaces' JSON are fixed once the unit that builds each lands, and may grow by §0's rules. The table's caps, cue words and written forms are the plan's recommendations, forks L2–L17, L20 and L22: the owner may strike any, and a struck row changes §15 first.
 
 ## 12. `promptu calls <session> [--subagent <id>] [--class <name>] [--json]`
 
@@ -822,7 +822,7 @@ The pack's counts feed `numbers` (§10): `fills_kept` is one minus the share of 
 
 ## 15. The linker's kinds (build step 5)
 
-Build step 5 (decision 16) gives the chat's 💡 linker more kinds of reference than issues and PRs. The linker is `embarch-chat`'s code; this section fixes what every unit that builds a part of it codes against. It is specified before it is built (decision 3); the choices behind it are forks L1–L22 in [forks](forks.md).
+Build step 5 (decision 16) gives the chat's 💡 linker more kinds of reference than issues and PRs. The linker is `embarch-chat`'s code; this section fixes what every unit that builds a part of it codes against. It is specified before it is built (decision 3); the choices behind it are forks L2–L17, L20 and L22 in [forks](forks.md).
 
 ### 15.1 The reference entry
 
