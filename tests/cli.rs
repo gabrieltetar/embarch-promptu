@@ -776,3 +776,51 @@ fn a_memory_entry_with_an_enforced_by_line_names_the_rule_file() {
     let others = inv["entries"].as_array().unwrap().iter().filter(|e| e["enforced_by"] != Value::Null).count();
     assert_eq!(others, 1);
 }
+
+fn session_start_event(source: &str) -> Value {
+    json!({ "session_id": "s-test", "transcript_path": "/dev/null", "cwd": "/", "hook_event_name": "SessionStart", "source": source })
+}
+
+fn session_start(s: &Scratch, input: &[u8]) -> Output {
+    let mut c = s.cmd(&s.root);
+    c.args(["hook", "--session-start"]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    let mut child = c.spawn().unwrap();
+    child.stdin.take().unwrap().write_all(input).unwrap();
+    child.wait_with_output().unwrap()
+}
+
+#[test]
+fn session_start_puts_the_memory_contract_in_front_of_claude_on_every_source() {
+    let s = Scratch::new("session-start");
+    for source in ["startup", "resume", "clear", "compact"] {
+        let text = context(&session_start(&s, session_start_event(source).to_string().as_bytes()), "SessionStart");
+        assert!(text.starts_with("Promptu checks every write into Claude Code's auto memory and says what to fix."), "{text}");
+        assert!(text.contains("`kind:`") && text.contains("150 characters") && text.contains("\"Update:\""), "{text}");
+    }
+    s.mode("block");
+    let text = context(&session_start(&s, session_start_event("startup").to_string().as_bytes()), "SessionStart");
+    assert!(text.contains("refuses one that breaks these rules"), "{text}");
+}
+
+#[test]
+fn session_start_is_silent_when_off_on_other_events_and_on_bad_input() {
+    let s = Scratch::new("session-start-quiet");
+    silent(&s.hook(&session_start_event("startup")));
+    for input in [&b""[..], b"not json", b"[]", b"{\"hook_event_name\":\"PreToolUse\",\"tool_name\":\"Write\"}"] {
+        silent(&session_start(&s, input));
+    }
+    s.mode("off");
+    silent(&session_start(&s, session_start_event("startup").to_string().as_bytes()));
+}
+
+#[test]
+fn the_plugin_registers_the_session_start_hook_beside_the_write_checks() {
+    let raw = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("plugin/hooks/hooks.json")).unwrap();
+    let hooks: Value = serde_json::from_str(&raw).unwrap();
+    let start = &hooks["hooks"]["SessionStart"];
+    assert_eq!(start.as_array().unwrap().len(), 1);
+    assert!(start[0].get("matcher").is_none());
+    assert_eq!(start[0]["hooks"][0]["command"], "promptu hook --session-start");
+    assert_eq!(hooks["hooks"]["PreToolUse"][0]["hooks"][0]["command"], "promptu hook");
+    assert_eq!(hooks["hooks"]["PostToolUse"][0]["hooks"][0]["command"], "promptu hook");
+}

@@ -69,10 +69,13 @@ The file opens with a `---` block. It is read the way Claude Code reads it [meas
 
 ```json
 { "hooks": {
+  "SessionStart": [ { "hooks": [ { "type": "command", "command": "promptu hook --session-start", "timeout": 5 } ] } ],
   "PreToolUse":  [ { "matcher": "Write|Edit|MultiEdit|Bash", "hooks": [ { "type": "command", "command": "promptu hook", "timeout": 5 } ] } ],
   "PostToolUse": [ { "matcher": "Write|Edit|MultiEdit", "hooks": [ { "type": "command", "command": "promptu hook", "timeout": 5 } ] } ]
 } }
 ```
+
+The SessionStart entry has no matcher, so it runs on every source: `startup`, `resume`, `clear` and `compact` (§3.10).
 
 `promptu` is found on `PATH`, as `embarch-desk hook` is; the suite installs binaries to `~/.local/share/embarch/bin/`.
 
@@ -192,6 +195,16 @@ Unknown, and not guessed:
 7. **Exit 127 and timeouts** behave as §3.6 says per the bundle, not per a run.
 8. **Native Windows paths** are untested; Linux and WSL only.
 9. **Path safety checks** Claude Code applies while resolving a worktree, and its NFC normalisation of paths, are not mirrored.
+
+### 3.10 SessionStart: the memory contract (`promptu hook --session-start`)
+
+The checks in §3.4 are only half of the contract: the model also has to know the rules before it writes. `promptu hook --session-start` states them, so every session of every login the plugin is on starts with them, and gets them again after a `/clear` or a compaction, where a rule read once could be lost. Added 2026-12-12 under §11's "new flags"; `promptu hook` without the flag is unchanged and still ignores a SessionStart.
+
+- **Input:** the hook JSON on stdin; only `hook_event_name` is read, and anything but `SessionStart` gets nothing.
+- **Output:** one line of JSON on stdout, exit 0: `{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"<lead>\n\n<contract>"}}`. No `permissionDecision`, no `systemMessage`.
+- **The lead line follows the mode (§3.7):** `warn` says Promptu checks every write and says what to fix; `block` says it refuses a write that breaks the rules; `off` prints nothing.
+- **The contract** is `src/memory_contract.md`, built into the binary, so it moves with the checks it describes: what outlives the task, the five kinds with `type` agreeing, `review-by` on a status, `source` on a reference and a trap, the index line's shape, header and length, rewriting rather than appending, keeping fields, and Write or Edit as the checked route. It names no other EmbArch tool: Promptu works alone (decisions 29–30).
+- **Fails open** as §3.6 says: empty, malformed or oversized input, an unreadable config or a panic exits 0 with nothing printed.
 
 ## 4. `promptu memory check [<path>...] [--json]`
 

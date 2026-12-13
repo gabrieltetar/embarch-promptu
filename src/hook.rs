@@ -64,6 +64,38 @@ pub fn run() -> i32 {
 
 const WRITE_TOOLS: [&str; 3] = ["Write", "Edit", "MultiEdit"];
 
+const SESSION_START: &str = "SessionStart";
+const MEMORY_CONTRACT: &str = include_str!("memory_contract.md");
+const LEAD_WARN: &str = "Promptu checks every write into Claude Code's auto memory and says what to fix.";
+const LEAD_BLOCK: &str = "Promptu checks every write into Claude Code's auto memory and refuses one that breaks these rules.";
+
+pub fn run_session_start() -> i32 {
+    std::panic::set_hook(Box::new(|_| {}));
+    let _ = std::panic::catch_unwind(|| {
+        let mut input = String::new();
+        if std::io::stdin().take(MAX_INPUT).read_to_string(&mut input).is_err() {
+            return;
+        }
+        let Ok(ev) = serde_json::from_str::<Value>(&input) else { return };
+        if let Some(out) = session_start(&ev, config::hook_mode()) {
+            println!("{out}");
+        }
+    });
+    0
+}
+
+pub fn session_start(ev: &Value, mode: HookMode) -> Option<String> {
+    if ev["hook_event_name"].as_str()? != SESSION_START {
+        return None;
+    }
+    let lead = match mode {
+        HookMode::Off => return None,
+        HookMode::Warn => LEAD_WARN,
+        HookMode::Block => LEAD_BLOCK,
+    };
+    Some(context(SESSION_START, &format!("{lead}\n\n{}", MEMORY_CONTRACT.trim_end())))
+}
+
 pub fn respond(ev: &Value, mode: HookMode, today: NaiveDate) -> Option<Reply> {
     if mode == HookMode::Off {
         return None;
@@ -269,6 +301,29 @@ mod tests {
         }
         for r in ["cat MEMORY.md", "grep -n tooling MEMORY.md 2>&1", "wc -l MEMORY.md > /dev/null", "head -5 MEMORY.md; ls"] {
             assert!(!looks_like_write(r), "{r}");
+        }
+    }
+
+    #[test]
+    fn session_start_states_the_contract_by_mode_and_only_on_session_start() {
+        let ev = json!({ "hook_event_name": "SessionStart", "source": "compact" });
+        let warn: Value = serde_json::from_str(&session_start(&ev, HookMode::Warn).unwrap()).unwrap();
+        let h = &warn["hookSpecificOutput"];
+        assert_eq!(h["hookEventName"], "SessionStart");
+        let text = h["additionalContext"].as_str().unwrap();
+        assert!(text.starts_with(LEAD_WARN) && text.ends_with(MEMORY_CONTRACT.trim_end()));
+        let block: Value = serde_json::from_str(&session_start(&ev, HookMode::Block).unwrap()).unwrap();
+        assert!(block["hookSpecificOutput"]["additionalContext"].as_str().unwrap().starts_with(LEAD_BLOCK));
+        assert_eq!(session_start(&ev, HookMode::Off), None);
+        assert_eq!(session_start(&json!({ "hook_event_name": "PreToolUse" }), HookMode::Warn), None);
+        assert_eq!(session_start(&json!({}), HookMode::Warn), None);
+    }
+
+    #[test]
+    fn the_contract_names_what_each_check_enforces() {
+        for needle in ["`kind:`", "`preference`", "`rule`", "`trap`", "`reference`", "`status`", "`review-by: YYYY-MM-DD`", "90 days", "`source:`",
+                       "`## <domain>`", "150 characters", "only line linking", "\"Update:\"", "frontmatter fields you did not write", "`user`", "`feedback`", "`project`"] {
+            assert!(MEMORY_CONTRACT.contains(needle), "{needle}");
         }
     }
 

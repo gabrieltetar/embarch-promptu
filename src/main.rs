@@ -60,7 +60,11 @@ enum Cmd {
         no_used: bool,
     },
     /// Check a memory write: Claude Code hook JSON on stdin (what the plugin runs).
-    Hook,
+    Hook {
+        /// Answer a SessionStart event with the memory contract the checks enforce (docs/contract.md §3.10).
+        #[arg(long)]
+        session_start: bool,
+    },
     /// Pick a pattern for the rough prompt on stdin, fill what its sources say, plan the questions (docs/contract.md §7).
     Prep {
         /// Use this pattern (or `none`) instead of picking one.
@@ -281,7 +285,8 @@ fn main() {
     let cli = Cli::parse();
     let code = match cli.cmd {
         // The hook fails open on its own terms: exit 0, nothing printed.
-        Cmd::Hook => hook::run(),
+        Cmd::Hook { session_start: false } => hook::run(),
+        Cmd::Hook { session_start: true } => hook::run_session_start(),
         cmd => {
             std::panic::set_hook(Box::new(|info| eprintln!("{}", internal_error_line(info))));
             std::panic::catch_unwind(|| match cmd {
@@ -305,7 +310,7 @@ fn main() {
                 Cmd::Stats { model, json } => run_stats(model.as_deref(), json),
                 Cmd::Lint { paths, json, show, have } => run_lint(&paths, json, show, have),
                 Cmd::Patterns { json, have: _ } => run_patterns(json),
-                Cmd::Hook => 0,
+                Cmd::Hook { .. } => 0,
             })
             .unwrap_or(INTERNAL_ERROR)
         }

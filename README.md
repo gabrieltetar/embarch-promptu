@@ -68,18 +68,7 @@ promptu memory check        # run the checks on this project's memory as it stan
 promptu memory check PATH   # ...or on given files or folders
 ```
 
-The rule Claude follows when it writes a memory goes in your `~/.claude/CLAUDE.md`, for example:
-
-```markdown
-## Memory
-
-When you write or update an auto-memory file:
-
-- Add `kind:` to its frontmatter: `preference`, `rule`, `trap`, `reference` or `status`.
-- A `status` memory also gets `review-by: YYYY-MM-DD`, at most 90 days ahead. A `reference` gets `source:`.
-- Put its line in `MEMORY.md` under the `## <domain>` header it belongs to, in 150 characters or less, stating the fact itself.
-- When a fact changes, rewrite the memory so it says what is true now; never append an "Update:" paragraph.
-```
+**The rules Claude follows when it writes a memory come with the plugin**: a SessionStart hook (`promptu hook --session-start`) states them at the start of every session, and again after a `/clear` or a compaction, so no `CLAUDE.md` line is needed. The text is [src/memory_contract.md](src/memory_contract.md), built into the binary with the checks it describes; `off` mode silences it with the checks.
 
 **Choose the hook's mode** in `~/.config/embarch-promptu/config.toml`:
 
